@@ -1,0 +1,11 @@
+{
+  "targetComponent": "./src/components/Button.vue",
+  "projectRoot": "./src",
+  "extensions": [".vue", ".js", ".jsx", ".ts", ".tsx"],
+  "exclude": ["node_modules", "dist", "test"],
+  "output": "both",
+  "alias": {
+    "@": "./src",
+    "@components": "./src/components"
+  }
+}
