@@ -1,0 +1,14 @@
+1d3eb80e9ec5163c25ccf62c24476546aada435a 2025-12-08 feat: 测试git变更分析功能
+diff --git a/src/example-project/components/Button.vue b/src/example-project/components/Button.vue
+index 7ee4a85..b64a58a 100644
+--- a/src/example-project/components/Button.vue
++++ b/src/example-project/components/Button.vue
+@@ -36,7 +36,7 @@ export default defineComponent({
+ .btn {
+   padding: 8px 16px;
+   border: none;
+-  border-radius: 4px;
++  border-radius: 5px;
+   cursor: pointer;
+ }
+ 

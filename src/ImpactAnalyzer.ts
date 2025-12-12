@@ -95,22 +95,23 @@ export class ImpactAnalyzer {
     // 5) clamp to [0,100]
 
     // base weights
-    // tuned base weights (lower direct baseline to avoid always-high 100)
+    // adjusted to reduce dominance of direct/indirect base scores
     const baseMap: Record<string, number> = {
-      direct: 75,
-      indirect: 55,
-      style: 35,
-      util: 25
+      direct: 65,
+      indirect: 45,
+      style: 30,
+      util: 20
     };
 
     const base = baseMap[impactType] ?? 50;
 
     // distance decay: stronger decay for larger distances
     // multiplier = exp(-lambda * (distance - 1)), distance is >=1
-  const lambda = 1.0; // stronger decay so distance>1 reduces score faster
-    const distanceMultiplier = Math.exp(-lambda * (distance - 1));
+  const lambda = 1.0; // distance decay factor
+  const distanceMultiplier = Math.exp(-lambda * (distance - 1));
 
     // fan-in boost: how many direct dependents this file has (local importance)
+    // use a log-based scale to avoid linear explosions and cap the boost
     let fanIn = 0;
     try {
       const node = this.graph.getNode(filePath);
@@ -118,16 +119,16 @@ export class ImpactAnalyzer {
     } catch (e) {
       fanIn = 0;
     }
-  // small boost per dependent, capped at +30%
-  const fanInBoost = 1 + Math.min(0.3, fanIn * 0.03);
+    // log2 scale, small per-step factor, capped at +25%
+    const fanInBoost = 1 + Math.min(0.25, Math.log2(fanIn + 1) * 0.05);
 
     // combine
     // business dimension adjustments
     // componentType influence (e.g., 'page' > 'layout' > 'widget')
   const typeBoostMap: Record<string, number> = {
-      page: 1.15,
-      layout: 1.08,
-      widget: 1.03,
+      page: 1.12,
+      layout: 1.06,
+      widget: 1.02,
       default: 1
     };
   let typeBoost: number = typeBoostMap.default ?? 1;
@@ -137,8 +138,9 @@ export class ImpactAnalyzer {
   }
 
     // impactedPages multiplier: if this file affects many pages, increase importance (log scale)
-  // impactedPages multiplier: modest log-scaled boost, capped at +50%
-  const pagesBoost = impactedPages && impactedPages > 0 ? (1 + Math.min(0.5, Math.log10(impactedPages + 1) * 0.15)) : 1;
+  // impactedPages multiplier: stronger but still log-scaled and capped to avoid extremes
+  // increases importance if a component affects many pages
+  const pagesBoost = impactedPages && impactedPages > 0 ? (1 + Math.min(0.6, Math.log10(impactedPages + 1) * 0.35)) : 1;
 
   let score = base * distanceMultiplier * fanInBoost * typeBoost * pagesBoost;
 

@@ -49,6 +49,28 @@ export class DependencyGraph {
     this.buildDependencies(node);
   }
 
+  // Mark a node as the analysis target. Creates a placeholder node if necessary.
+  markTarget(targetComponentPath: string): void {
+    const normalized = normalizePath(targetComponentPath);
+    const existing = this.nodes.get(normalized);
+    if (existing) {
+      existing.isTarget = true;
+      this.nodes.set(normalized, existing);
+    } else {
+      // Create placeholder node to represent target
+      this.nodes.set(normalized, {
+        filePath: normalized,
+        dependencies: [],
+        dependents: new Set(),
+        isTarget: true
+      });
+
+      if (!this.edges.has(normalized)) {
+        this.edges.set(normalized, new Set());
+      }
+    }
+  }
+
   private buildDependencies(node: DependencyNode): void {
     for (const dependency of node.dependencies) {
       let resolvedPath: string | null = null;
