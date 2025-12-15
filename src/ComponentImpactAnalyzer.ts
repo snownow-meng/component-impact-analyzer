@@ -90,7 +90,7 @@ export class ComponentImpactAnalyzer {
   }
 }
 
-function analyzePatch(patchText: string, startCommit?: string, patchPath?: string, targetFilePath?: string): ChangeAnalysis {
+export function analyzePatch(patchText: string, startCommit?: string, patchPath?: string, targetFilePath?: string): ChangeAnalysis {
   const lines = patchText.split(/\r?\n/);
   let added = 0;
   let removed = 0;
